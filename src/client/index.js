@@ -4,13 +4,13 @@ import { createElement, useMemo, useSyncExternalStore } from 'react'
 import { createClientRuntime } from './runtime.js'
 import { wrapModelsTranslate } from './translate.js'
 
-export const name = 'dsh-model-discovery-metadata'
+export const name = 'dsh-know-your-models'
 export const inject = ['slots']
 
 function unwrapTaggedComponent(component) {
   let current = component
   for (let depth = 0; depth < 16; depth++) {
-    if (!current || current.__modelDiscoveryMetadata !== true) return current
+    if (!current || current.__knowYourModels !== true) return current
     const next = current.__originalComponent
     if (typeof next !== 'function' || next === current) return current
     current = next
@@ -19,7 +19,7 @@ function unwrapTaggedComponent(component) {
 }
 
 function makeWrapperComponent(baseComponent, runtime) {
-  function ModelDiscoverySectionWrapper(props) {
+  function KnowYourModelsSectionWrapper(props) {
     useSyncExternalStore(runtime.versionSource.subscribe, runtime.versionSource.getSnapshot, runtime.versionSource.getSnapshot)
     const safeProps = props || {}
     const wrappedOps = useMemo(() => runtime.getWrappedOps(safeProps.operations), [safeProps.operations])
@@ -31,9 +31,9 @@ function makeWrapperComponent(baseComponent, runtime) {
       : { ...safeProps, operations: wrappedOps, schema: wrappedSchema }
     return createElement(baseComponent, nextProps)
   }
-  ModelDiscoverySectionWrapper.__modelDiscoveryMetadata = true
-  ModelDiscoverySectionWrapper.__originalComponent = baseComponent
-  return ModelDiscoverySectionWrapper
+  KnowYourModelsSectionWrapper.__knowYourModels = true
+  KnowYourModelsSectionWrapper.__originalComponent = baseComponent
+  return KnowYourModelsSectionWrapper
 }
 
 export function apply(ctx, config) {
@@ -86,12 +86,12 @@ export function apply(ctx, config) {
       const entry = findModelsEntry()
       if (!entry) return
       const current = entry.component
-      if (current && current.__modelDiscoveryMetadata === true) {
+      if (current && current.__knowYourModels === true) {
         const ours = wrappedEntries.get(entry)
         if (ours && ours.wrapper === current) return
       }
       let base = current
-      if (current && current.__modelDiscoveryMetadata === true) {
+      if (current && current.__knowYourModels === true) {
         base = unwrapTaggedComponent(current.__originalComponent || current)
       }
       if (typeof base !== 'function') return
@@ -135,5 +135,5 @@ export function apply(ctx, config) {
       wrappedEntries.clear()
       notifyChanged()
     }
-  }, 'dsh-model-discovery-metadata: wrap models settings section')
+  }, 'dsh-know-your-models: wrap models settings section')
 }

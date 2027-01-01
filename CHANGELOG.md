@@ -1,9 +1,24 @@
 # Changelog
 
-All notable changes to `dsh-model-discovery-metadata` are documented in this file.
+All notable changes to `dsh-know-your-models` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.1.0] - 2027-01-01
+
+### Changed
+
+- Renamed package and GitHub repository from `dsh-model-discovery-metadata` to `dsh-know-your-models`, bundle patch row id from `model-discovery-metadata` to `know-your-models` (with row package name `dsh-know-your-models`), Host route prefix from `/dsh-model-discovery` to `/dsh-know-your-models` (`POST /dsh-know-your-models/discover` and `GET /dsh-know-your-models/health`), and client `DISCOVER_PATH` to `dsh-know-your-models/discover`.
+- Renamed plugin display title (`meta.title`) from "Model discovery metadata" / "模型发现元数据" to **"Know your models"** (English) and **"认识你的模型"** (Simplified Chinese), client `__ModuleLoader__.load` registration id and plugin `name` export to `dsh-know-your-models`, and internal wrapper tag to `__knowYourModels`; bumped `version` and `PLUGIN_VERSION` to `1.1.0` and updated `repository`/`homepage`/`bugs` URLs to `https://github.com/Sicaduj/dsh-know-your-models`.
+
+### Docs
+
+- Added concise GitHub About blurb: "Know your models: fetch context window, output limits, input types, and reasoning levels from a provider's GET /models into Settings > Models rows in DeepSeek Harness." Updated English and Chinese READMEs, release notes, and security policy to the new package name, row id, tarball name (`dsh-know-your-models-1.1.0.tgz`), and routes, and removed a duplicated bullet in `README.zh-CN.md`.
+
+### Behavior
+
+- Model discovery, catalog protocol inference, fallback bounds/timeouts, reasoning refiltering, localized picker description clarification, and new-row vs kept-row Update-list and CustomProviderCard Create adoption behavior are unchanged from 1.0.0.
 
 ## [1.0.0] - 2027-01-01
 
@@ -27,4 +42,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Preserve CustomProviderCard pre-Create manual row edits at first Create (RTV-007): `writeSettings` never rewrites `contextWindow`, `maxTokens`, `input`, or existing row `reasoningEfforts` and fills candidate `reasoningEfforts` only when a row has no own `reasoningEfforts` property, marking processed ids in `adoptedIds` so failed-Create retries never clobber manual tweaks (documenting the pre-Create reasoning ON-then-OFF key-absence nuance on the custom form).
 - Prevent capacity display desync on already-listed kept rows during Update list: stock `useModelRows` keeps `editing` text on kept rows' capacity `<input>` elements, so overwriting kept `model.contextWindow`/`model.maxTokens` in draft could show `999` on screen while saving a refreshed value. Kept rows now keep their existing `contextWindow`, `maxTokens`, and `name` while updating `input` and `reasoningEfforts` from the listing; newly added rows (fresh empty `editing` map) receive all four fields.
 
-[1.0.0]: https://github.com/Sicaduj/dsh-model-discovery-metadata/releases/tag/v1.0.0
+[1.1.0]: https://github.com/Sicaduj/dsh-know-your-models/releases/tag/v1.1.0
+[1.0.0]: https://github.com/Sicaduj/dsh-know-your-models/releases/tag/v1.0.0

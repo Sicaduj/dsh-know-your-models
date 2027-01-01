@@ -1,12 +1,12 @@
 {
-  "name": "dsh-model-discovery-metadata",
-  "version": "1.0.0",
-  "description": "Read per-model input types and reasoning levels from provider GET /models replies into Settings > Models rows in DeepSeek Harness.",
+  "name": "dsh-know-your-models",
+  "version": "1.1.0",
+  "description": "Know your models: fetch context window, output limits, input types, and reasoning levels from a provider's GET /models into Settings > Models rows in DeepSeek Harness.",
   "license": "MIT",
   "author": "Sicaduj",
-  "repository": "https://github.com/Sicaduj/dsh-model-discovery-metadata",
-  "homepage": "https://github.com/Sicaduj/dsh-model-discovery-metadata",
-  "bugs": "https://github.com/Sicaduj/dsh-model-discovery-metadata/issues",
+  "repository": "https://github.com/Sicaduj/dsh-know-your-models",
+  "homepage": "https://github.com/Sicaduj/dsh-know-your-models#readme",
+  "bugs": "https://github.com/Sicaduj/dsh-know-your-models/issues",
   "keywords": [
     "dsh",
     "dsh-plugin",

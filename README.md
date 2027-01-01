@@ -1,8 +1,8 @@
-# dsh-model-discovery-metadata
+# Know your models
 
 English | [简体中文](README.zh-CN.md)
 
-A zero-runtime-dependency DeepSeek Harness (DSH) plugin that makes **Settings > Models > Fetch available models** read per-model **context window**, **output cap**, **accepted input types**, and **reasoning levels** from a provider's live `GET /models` reply and adopt them into the provider's model rows.
+**Know your models** (`dsh-know-your-models`) is a zero-runtime-dependency DeepSeek Harness (DSH) plugin that makes **Settings > Models > Fetch available models** read per-model **context window**, **output cap**, **accepted input types**, and **reasoning levels** from a provider's live `GET /models` reply and adopt them into the provider's model rows.
 
 ## Overview
 
@@ -29,10 +29,10 @@ Built artifacts (`index.js` for Host, `client.js` for browser) are included at t
 1. Open **Settings > Plugins** (Chinese: **设置 > 插件**).
 2. Click **Add plugin** (Chinese: **添加插件**), then **Install a third-party plugin** (Chinese: **安装第三方插件**) — it supports npm packages, Git repositories, and local directories.
 3. Enter one of:
-   - A local directory path containing this package (for example `Z:/path/to/dsh-model-discovery-metadata` on Windows or `/path/to/dsh-model-discovery-metadata` on POSIX).
-   - The GitHub repository `github:Sicaduj/dsh-model-discovery-metadata` (or `https://github.com/Sicaduj/dsh-model-discovery-metadata`). Our package ships prebuilt `index.js` and `client.js` in the repository, declares zero `dependencies` and zero `peerDependencies`, and has no `prepare`, `preinstall`, `install`, or `postinstall` scripts in `package.json`, so building our package is never required. Git-source installs still follow the profile's pnpm build-script (`allowBuilds`) policy (DSH's plugin manager reports `pendingBuilds` and can offer **Allow these scripts and retry** or `approvedBuilds` when pnpm blocks scripts).
+   - A local directory path containing this package (for example `Z:/path/to/dsh-know-your-models` on Windows or `/path/to/dsh-know-your-models` on POSIX).
+   - The GitHub repository `github:Sicaduj/dsh-know-your-models` (or `https://github.com/Sicaduj/dsh-know-your-models`). Our package ships prebuilt `index.js` and `client.js` in the repository, declares zero `dependencies` and zero `peerDependencies`, and has no `prepare`, `preinstall`, `install`, or `postinstall` scripts in `package.json`, so building our package is never required. Git-source installs still follow the profile's pnpm build-script (`allowBuilds`) policy (DSH's plugin manager reports `pendingBuilds` and can offer **Allow these scripts and retry** or `approvedBuilds` when pnpm blocks scripts).
 
-**Private GitHub repository note:** when installing from `github:Sicaduj/dsh-model-discovery-metadata` (or a git URL) of a **private** repository, the installing machine must have Git read credentials for that private repository (a working `git` credential helper, `gh` authentication usable by `git`, or SSH keys with a matching SSH git URL). Local directory installation (Settings > Plugins or `plugin_manager` `install_bundle` on a local directory) and installing a downloaded release tarball `.tgz` (`dsh plugin --profile <name> add ./dsh-model-discovery-metadata-1.0.0.tgz` — tarball specs are supported by DSH's installer and documented in `docs/user/develop/basic/publish.md`) need **no git credentials** for the repository.
+**Private GitHub repository note:** when installing from `github:Sicaduj/dsh-know-your-models` (or a git URL) of a **private** repository, the installing machine must have Git read credentials for that private repository (a working `git` credential helper, `gh` authentication usable by `git`, or SSH keys with a matching SSH git URL). Local directory installation (Settings > Plugins or `plugin_manager` `install_bundle` on a local directory) and installing a downloaded release tarball `.tgz` (`dsh plugin --profile <name> add ./dsh-know-your-models-1.1.0.tgz` — tarball specs are supported by DSH's installer and documented in `docs/user/develop/basic/publish.md`) need **no git credentials** for the repository.
 4. Confirm installation. Plugin Manager applies the bundle layer and loads both halves (with HMR this takes effect live; if Plugin Manager reports `restart-required` or a restart notice for your profile, restart DSH as instructed).
 
 ### Option B: DSH CLI
@@ -41,16 +41,16 @@ Built artifacts (`index.js` for Host, `client.js` for browser) are included at t
 
 ```sh
 # Local checkout (prebuilt artifacts must be present — they are in this repo):
-dsh plugin --profile web add ./dsh-model-discovery-metadata
+dsh plugin --profile web add ./dsh-know-your-models
 
 # GitHub repository:
-dsh plugin --profile web add github:Sicaduj/dsh-model-discovery-metadata
+dsh plugin --profile web add github:Sicaduj/dsh-know-your-models
 
 # Or a packed tarball (npm pack):
-dsh plugin --profile web add ./dsh-model-discovery-metadata-1.0.0.tgz
+dsh plugin --profile web add ./dsh-know-your-models-1.1.0.tgz
 ```
 
-Verify the composed configuration with `dsh --profile web --dump-config` (a `# == dsh-model-discovery-metadata` layer should appear, inserting plugin row id `model-discovery-metadata` with package name `dsh-model-discovery-metadata`).
+Verify the composed configuration with `dsh --profile web --dump-config`: a composed plugin entry with `id: know-your-models` and `name: dsh-know-your-models` (from the `dsh-know-your-models` bundle patch layer) should appear.
 
 ## Usage
 
@@ -92,12 +92,12 @@ Verify the composed configuration with `dsh --profile web --dump-config` (a `# =
 
 - `apply(ctx, config)` calls `ctx.inject(['webServer', 'llm'], scoped => ...)` dynamically (no static `inject` gate, so optional `settings`/`credentials` absence never disables the whole plugin).
 - While the fiber is active, it captures and binds `service.discoverModels`, `listConfigurableProviders`, `settingsService.describe`, and `credentialsService.resolve` plus `webServer`. The HTTP handler closes over only those bound functions and plain config values — never `ctx.llm` or other service proxies — because HTTP callbacks execute outside the registration fiber.
-- Route registration runs inside `ctx.effect` with `webServer.register({ kind: 'prefix', path: '/dsh-model-discovery', auth: 'required', handler })` (on the captured `webServer` reference) and disposes via the effect cleanup, so unload/HMR removes the prefix cleanly before re-registration.
+- Route registration runs inside `ctx.effect` with `webServer.register({ kind: 'prefix', path: '/dsh-know-your-models', auth: 'required', handler })` (on the captured `webServer` reference) and disposes via the effect cleanup, so unload/HMR removes the prefix cleanly before re-registration.
 
 ### Browser half (`client.js`)
 
-- Registers `window.__ModuleLoader__.load({ id: 'dsh-model-discovery-metadata', factory(require) { ... } })` and returns CommonJS exports `{ name, inject: ['slots'], apply }`, matching Cordis client loader `unwrapExports` and `registry.use` contracts.
-- Finds the winning `settings.section` entry whose `options.id === 'models'` via `ctx.slots.entriesOfSlot('settings.section')` (falling back to `ctx.slots.entries`) and replaces `entry.component` in place with a wrapper component. The wrapper is tagged with `__modelDiscoveryMetadata` and `__originalComponent`.
+- Registers `window.__ModuleLoader__.load({ id: 'dsh-know-your-models', factory(require) { ... } })` and returns CommonJS exports `{ name, inject: ['slots'], apply }`, matching Cordis client loader `unwrapExports` and `registry.use` contracts.
+- Finds the winning `settings.section` entry whose `options.id === 'models'` via `ctx.slots.entriesOfSlot('settings.section')` (falling back to `ctx.slots.entries`) and replaces `entry.component` in place with a wrapper component. The wrapper is tagged with `__knowYourModels` and `__originalComponent`.
 - The wrapper calls `useSyncExternalStore` on a per-apply version source and memoizes wrapped `operations` and `schema` with `useMemo`, backed by `WeakMap` caches keyed by the original objects. Identical input objects therefore always map to the exact same wrapper objects — preventing infinite effect re-runs in `ModelListEditor` and preserving mount-probe tracking state across remounts.
 - Reconciliation is driven by an immediate `ensureWrapped()`, `ctx.slots.inject('settings.section', ...)`, and `ctx.slots.subscribe('settings.section', ensureWrapped)` inside `ctx.effect`. `markDirty` on the slot record and version-source notifications trigger re-render only when the wrapped component actually changes. On effect cleanup, subscriptions and slot injections are disposed, `entry.component` is restored to the original component only for entries still pointing to our wrapper, and a re-render is triggered.
 
@@ -395,19 +395,19 @@ If no snapshot is eligible, `setPath` and `writeSettings` pass the caller's orig
   - Byte cap `maxResponseBytes` (default **4194304** = 4 MiB): `Content-Length` checked first (body cancelled immediately on oversize), then accumulated streamed bytes via `response.body.getReader()` (reader cancelled in `finally` on overflow or completion, so under-declared or chunked bodies cannot exceed the cap). Non-2xx responses are refused with the status in the message; 401/403 include `; check the API key`.
   - Timeout `timeoutMs` via `AbortSignal.timeout` (default 20000 ms, clamped 1000–120000 ms) applies **per attempt** to BOTH the live `GET /models` request **and separately** to the stock fallback discovery call (which receives an explicit `AbortSignal.timeout` as the third argument to `llm.discoverModels`). When primary times out and stock fallback also times out, total discovery settles within roughly `2 * timeoutMs` plus overhead (~40 s default; ~2–3 s with `timeoutMs: 1000`) rather than leaving Fetch stuck on its busy label indefinitely. Non-network offline catalog metadata lookup passes only `{ provider }` and is never network I/O.
   - Effective/draft baseURL must be `http:` or `https:` with a valid hostname; `file:`, `ftp:`, `data:`, `javascript:`, and invalid hosts are refused with `{ ok: false, error }` before any fetch.
-- **Inbound POST bounds:** request body cap **64 KiB (65536 bytes)** on `/dsh-model-discovery/discover` → HTTP **413** `{ ok: false, error }` (both declared `Content-Length` and streamed/chunked bodies). Invalid JSON or non-object JSON body → HTTP **400**. Wrong method on `/discover` or `/health` → **405**. Any other subpath → **404**.
+- **Inbound POST bounds:** request body cap **64 KiB (65536 bytes)** on `/dsh-know-your-models/discover` → HTTP **413** `{ ok: false, error }` (both declared `Content-Length` and streamed/chunked bodies). Invalid JSON or non-object JSON body → HTTP **400**. Wrong method on `/discover` or `/health` → **405**. Any other subpath → **404**.
 - **Response headers:** every handler response is JSON (`Content-Type: application/json; charset=utf-8`) with `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.
 
 ## HTTP endpoints
 
 | Method | Path | Response |
 |---|---|---|
-| POST | `/dsh-model-discovery/discover` | Body: flat `{ settingsNs?, provider?, baseURL?, api?, apiKey? }` (or nested `{ settingsNs, request: { provider?, baseURL?, api?, apiKey? } }`). Returns `200 { ok: true, source: 'listing' \| 'fallback', api: "<protocol>", models: [...] }` or `200 { ok: false, error }` on discovery refusal. |
-| GET | `/dsh-model-discovery/health` | `200 { ok: true, plugin: 'dsh-model-discovery-metadata', version: '1.0.0' }` |
+| POST | `/dsh-know-your-models/discover` | Body: flat `{ settingsNs?, provider?, baseURL?, api?, apiKey? }` (or nested `{ settingsNs, request: { provider?, baseURL?, api?, apiKey? } }`). Returns `200 { ok: true, source: 'listing' \| 'fallback', api: "<protocol>", models: [...] }` or `200 { ok: false, error }` on discovery refusal. |
+| GET | `/dsh-know-your-models/health` | `200 { ok: true, plugin: 'dsh-know-your-models', version: '1.1.0' }` |
 
 ## Optional Host configuration
 
-Configure on the plugin row with id `model-discovery-metadata` (inserted by the bundle's `cordis.patch.yml`). Plain defaults are applied in `apply`; no schemastery runtime dependency is used.
+Configure on the plugin row with id `know-your-models` (inserted by the bundle's `cordis.patch.yml`). Plain defaults are applied in `apply`; no schemastery runtime dependency is used.
 
 | Key | Type | Default | Behavior |
 |---|---|---|---|
@@ -419,7 +419,8 @@ Configure on the plugin row with id `model-discovery-metadata` (inserted by the 
 Example override in a profile's `cordis.patch.yml`:
 
 ```yaml
-- id: model-discovery-metadata
+- id: know-your-models
+  name: dsh-know-your-models
   config:
     timeoutMs: 30000
     defaultReasoningLevels: [low, medium, high]
@@ -432,10 +433,10 @@ Example override in a profile's `cordis.patch.yml`:
 ## Disabling and uninstalling
 
 - **Disable temporarily:** toggle the bundle/row off in **Settings > Plugins** (or `plugin_manager` `set_plugin`/`set_bundle` by an operator).
-  - Host effect cleanup disposes the `/dsh-model-discovery` route so it can never conflict on re-enable.
+  - Host effect cleanup disposes the `/dsh-know-your-models` route so it can never conflict on re-enable.
   - Client effect cleanup unsubscribes slot listeners, disposes its slot injections, restores the original `ModelsSection` component on wrapped entries still pointing to our wrapper, and triggers re-render.
   - **Saved model fields are never deleted.** Disabling the plugin stops the enhancement; model rows already saved to provider profiles remain valid pi-ai configuration (contextWindow, maxTokens, input, reasoningEfforts).
-- **Uninstall:** click **Uninstall** in **Settings > Plugins**, or run `dsh plugin --profile web remove dsh-model-discovery-metadata`.
+- **Uninstall:** click **Uninstall** in **Settings > Plugins**, or run `dsh plugin --profile web remove dsh-know-your-models`.
 
 ## Development
 

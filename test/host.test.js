@@ -109,7 +109,7 @@ async function startPluginHost(t, harness, config) {
   assert.equal(harness.registered.length, 1)
   const route = harness.registered[0]
   assert.equal(route.kind, 'prefix')
-  assert.equal(route.path, '/dsh-model-discovery')
+  assert.equal(route.path, '/dsh-know-your-models')
   assert.equal(route.auth, 'required')
   const server = http.createServer((req, res) => {
     Promise.resolve(route.handler(req, res)).catch((err) => {
@@ -127,7 +127,7 @@ async function startPluginHost(t, harness, config) {
 }
 
 async function postDiscover(baseUrl, payload, rawBody) {
-  const res = await fetch(baseUrl + '/dsh-model-discovery/discover', {
+  const res = await fetch(baseUrl + '/dsh-know-your-models/discover', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: rawBody !== undefined ? rawBody : JSON.stringify(payload),
@@ -143,7 +143,7 @@ function assertHeaderHygiene(res) {
   assert.equal(res.headers.get('x-content-type-options'), 'nosniff')
 }
 test('plugin name and plain config defaults/clamps', () => {
-  assert.equal(pluginName, 'dsh-model-discovery-metadata')
+  assert.equal(pluginName, 'dsh-know-your-models')
   const def = normalizeConfig(undefined)
   assert.equal(def.timeoutMs, 20000)
   assert.equal(def.maxResponseBytes, 4194304)
@@ -594,22 +594,22 @@ test('HTTP route bounds: 405 on wrong methods, 404 on unknown paths, 413 on >64 
   const h = createMockHarness()
   const host = await startPluginHost(t, h)
 
-  const getDiscover = await fetch(host.baseUrl + '/dsh-model-discovery/discover')
+  const getDiscover = await fetch(host.baseUrl + '/dsh-know-your-models/discover')
   assert.equal(getDiscover.status, 405)
   assertHeaderHygiene(getDiscover)
   assert.equal((await getDiscover.json()).ok, false)
 
-  const postHealth = await fetch(host.baseUrl + '/dsh-model-discovery/health', { method: 'POST' })
+  const postHealth = await fetch(host.baseUrl + '/dsh-know-your-models/health', { method: 'POST' })
   assert.equal(postHealth.status, 405)
   assertHeaderHygiene(postHealth)
   await postHealth.json()
 
-  const health = await fetch(host.baseUrl + '/dsh-model-discovery/health')
+  const health = await fetch(host.baseUrl + '/dsh-know-your-models/health')
   assert.equal(health.status, 200)
   assertHeaderHygiene(health)
-  assert.deepEqual(await health.json(), { ok: true, plugin: 'dsh-model-discovery-metadata', version: '1.0.0' })
+  assert.deepEqual(await health.json(), { ok: true, plugin: 'dsh-know-your-models', version: '1.1.0' })
 
-  for (const p of ['/dsh-model-discovery/unknown', '/dsh-model-discovery', '/dsh-model-discovery/']) {
+  for (const p of ['/dsh-know-your-models/unknown', '/dsh-know-your-models', '/dsh-know-your-models/']) {
     const r = await fetch(host.baseUrl + p)
     assert.equal(r.status, 404)
     assertHeaderHygiene(r)
@@ -624,7 +624,7 @@ test('HTTP route bounds: 405 on wrong methods, 404 on unknown paths, 413 on >64 
 
   // >64 KiB chunked without content-length via raw http.request
   const chunkedStatus = await new Promise((resolve, reject) => {
-    const u = new URL(host.baseUrl + '/dsh-model-discovery/discover')
+    const u = new URL(host.baseUrl + '/dsh-know-your-models/discover')
     const req = http.request({ hostname: u.hostname, port: u.port, path: u.pathname, method: 'POST', headers: { 'content-type': 'application/json', 'transfer-encoding': 'chunked' } }, (res) => {
       const chunks = []
       res.on('data', c => chunks.push(c))
@@ -739,7 +739,7 @@ test('POST body exact 64 KiB accepted while 65537 bytes returns 413', async (t) 
   const makeBody = (totalBytes) => prefix + 'x'.repeat(totalBytes - prefix.length - suffix.length) + suffix
   const b65536 = makeBody(65536)
   assert.equal(Buffer.byteLength(b65536), 65536)
-  const okRes = await fetch(host.baseUrl + '/dsh-model-discovery/discover', { method: 'POST', headers: { 'content-type': 'application/json' }, body: b65536 })
+  const okRes = await fetch(host.baseUrl + '/dsh-know-your-models/discover', { method: 'POST', headers: { 'content-type': 'application/json' }, body: b65536 })
   assert.equal(okRes.status, 200)
   const okJson = await okRes.json()
   assert.equal(okJson.ok, true, 'exact 64 KiB body accepted; default mock stock fallback answers ok:true')

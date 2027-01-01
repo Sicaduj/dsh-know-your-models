@@ -5,7 +5,7 @@ import { toDshModalities } from '../shared/listing.js'
 import { redactSecrets, sanitizeErrorMessage } from '../shared/redact.js'
 import { addSnapshot } from './adopt.js'
 
-export const DISCOVER_PATH = 'dsh-model-discovery/discover'
+export const DISCOVER_PATH = 'dsh-know-your-models/discover'
 export const DEFAULT_PROTOCOL = 'openai-completions'
 
 /** Exact probe shape: 'provider' defined and NO defined baseURL, api, or apiKey. */
@@ -25,7 +25,7 @@ export function defaultDiscoverEndpoint() {
       : 'http://127.0.0.1:3080/'
     return new URL(DISCOVER_PATH, base).href
   } catch {
-    return '/dsh-model-discovery/discover'
+    return '/dsh-know-your-models/discover'
   }
 }
 

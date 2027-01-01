@@ -4,20 +4,20 @@
 
 | Version | Supported |
 |---|---|
-| 1.0.x | Yes |
-| < 1.0 | No |
+| 1.1.x | Yes |
+| < 1.1 | No |
 
-Security fixes are released against the latest supported 1.0.x line and run on DeepSeek Harness `^0.4.1-alpha.1`.
+Security fixes are released against the latest supported 1.1.x line and run on DeepSeek Harness `^0.4.1-alpha.1`.
 
 ## Reporting a vulnerability
 
-Please report suspected vulnerabilities privately through GitHub's **Security → Report a vulnerability** (private vulnerability reporting) on `https://github.com/Sicaduj/dsh-model-discovery-metadata` rather than opening a public issue with exploit details or secrets.
+Please report suspected vulnerabilities privately through GitHub's **Security → Report a vulnerability** (private vulnerability reporting) on `https://github.com/Sicaduj/dsh-know-your-models` rather than opening a public issue with exploit details or secrets.
 
 Never include real API keys, session cookies, or credential files in a report. Include the DSH version, plugin version, reproduction steps using a local mock endpoint, and sanitized logs.
 
 ## Credential handling and security model
 
-- **Authentication:** the Host route `/dsh-model-discovery` is registered with `auth: 'required'`, so DSH enforces browser session authentication before invoking the plugin handler. The plugin does not restrict callers to loopback IPs, so authenticated LAN users can use discovery; anyone who holds a valid DSH browser session for the deployment can call the endpoint.
+- **Authentication:** the Host route `/dsh-know-your-models` is registered with `auth: 'required'`, so DSH enforces browser session authentication before invoking the plugin handler. The plugin does not restrict callers to loopback IPs, so authenticated LAN users can use discovery; anyone who holds a valid DSH browser session for the deployment can call the endpoint.
 - **Host-side credential resolution:** stored `apiKeyEnv` references are resolved on the Host via `credentials.resolve(ref)`; stored credentials are never sent to the browser by this plugin. `nativeAuth.env` environment variables are consulted only when the profile has no `apiKeyEnv` and no draft `apiKey`. When a named `apiKeyEnv` credential is missing, the plugin does not fall back to unrelated environment variables.
 - **Draft keys:** an `apiKey` typed into an unsaved provider form is sent by the browser to the same-origin Host route (`credentials: 'same-origin'`) for that interrogation only. The plugin never writes draft keys to settings or files, and never stores them in client discovery snapshots.
 - **No secret logging:** the plugin never logs API keys, `Authorization` headers, or request bodies.

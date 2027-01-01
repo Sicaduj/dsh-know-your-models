@@ -291,7 +291,7 @@ test('isMountInitProbeRequest shape and mount probe detection via runtime operat
     writeSettings: async (ns, ops, rev) => ({ kind: 'written', ns, ops, rev }),
     discoverModels: async (ns, req) => { origCalls.push({ ns, req }); return { kind: 'found', models: [{ id: 'stock-catalog-m' }] } }
   }
-  const runtime = createClientRuntime({ fetchImpl: fakeFetch, endpoint: 'http://host.local/dsh-model-discovery/discover' })
+  const runtime = createClientRuntime({ fetchImpl: fakeFetch, endpoint: 'http://host.local/dsh-know-your-models/discover' })
   const wrapped = runtime.getWrappedOps(originalOps)
 
   // 1. First {provider}-only per settingsNs+provider -> mount probe to original operations, zero host calls, no snapshot
@@ -630,7 +630,7 @@ function makeCreateRuntime(candidates, api = 'openai-completions') {
   }
   const runtime = createClientRuntime({
     fetchImpl,
-    endpoint: 'http://127.0.0.1:3080/dsh-model-discovery/discover',
+    endpoint: 'http://127.0.0.1:3080/dsh-know-your-models/discover',
     isUserGesture: () => true,
   })
   return {

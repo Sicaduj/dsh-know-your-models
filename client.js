@@ -1,4 +1,4 @@
-window.__ModuleLoader__.load({ id: 'dsh-model-discovery-metadata', factory: function(require) { var module = { exports: {} }; var exports = module.exports;
+window.__ModuleLoader__.load({ id: 'dsh-know-your-models', factory: function(require) { var module = { exports: {} }; var exports = module.exports;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
@@ -553,7 +553,7 @@ function getOrCreateCached(cache, key, factory) {
 }
 
 // src/client/discovery.js
-var DISCOVER_PATH = "dsh-model-discovery/discover";
+var DISCOVER_PATH = "dsh-know-your-models/discover";
 var DEFAULT_PROTOCOL = "openai-completions";
 function isMountInitProbeRequest(request) {
   return isPlainObject(request) && request.provider !== void 0 && request.provider !== null && request.baseURL === void 0 && request.api === void 0 && request.apiKey === void 0;
@@ -563,7 +563,7 @@ function defaultDiscoverEndpoint() {
     const base = typeof document !== "undefined" && typeof document.baseURI === "string" ? document.baseURI : "http://127.0.0.1:3080/";
     return new URL(DISCOVER_PATH, base).href;
   } catch {
-    return "/dsh-model-discovery/discover";
+    return "/dsh-know-your-models/discover";
   }
 }
 function cleanCandidate(item) {
@@ -770,12 +770,12 @@ function wrapModelsTranslate(t) {
 }
 
 // src/client/index.js
-var name = "dsh-model-discovery-metadata";
+var name = "dsh-know-your-models";
 var inject = ["slots"];
 function unwrapTaggedComponent(component) {
   let current = component;
   for (let depth = 0; depth < 16; depth++) {
-    if (!current || current.__modelDiscoveryMetadata !== true) return current;
+    if (!current || current.__knowYourModels !== true) return current;
     const next = current.__originalComponent;
     if (typeof next !== "function" || next === current) return current;
     current = next;
@@ -783,7 +783,7 @@ function unwrapTaggedComponent(component) {
   return current;
 }
 function makeWrapperComponent(baseComponent, runtime) {
-  function ModelDiscoverySectionWrapper(props) {
+  function KnowYourModelsSectionWrapper(props) {
     (0, import_react.useSyncExternalStore)(runtime.versionSource.subscribe, runtime.versionSource.getSnapshot, runtime.versionSource.getSnapshot);
     const safeProps = props || {};
     const wrappedOps = (0, import_react.useMemo)(() => runtime.getWrappedOps(safeProps.operations), [safeProps.operations]);
@@ -793,9 +793,9 @@ function makeWrapperComponent(baseComponent, runtime) {
     const nextProps = typeof safeProps.t === "function" ? { ...safeProps, operations: wrappedOps, schema: wrappedSchema, t: wrappedT } : { ...safeProps, operations: wrappedOps, schema: wrappedSchema };
     return (0, import_react.createElement)(baseComponent, nextProps);
   }
-  ModelDiscoverySectionWrapper.__modelDiscoveryMetadata = true;
-  ModelDiscoverySectionWrapper.__originalComponent = baseComponent;
-  return ModelDiscoverySectionWrapper;
+  KnowYourModelsSectionWrapper.__knowYourModels = true;
+  KnowYourModelsSectionWrapper.__originalComponent = baseComponent;
+  return KnowYourModelsSectionWrapper;
 }
 function apply(ctx, config) {
   void config;
@@ -843,12 +843,12 @@ function apply(ctx, config) {
       const entry = findModelsEntry();
       if (!entry) return;
       const current = entry.component;
-      if (current && current.__modelDiscoveryMetadata === true) {
+      if (current && current.__knowYourModels === true) {
         const ours = wrappedEntries.get(entry);
         if (ours && ours.wrapper === current) return;
       }
       let base = current;
-      if (current && current.__modelDiscoveryMetadata === true) {
+      if (current && current.__knowYourModels === true) {
         base = unwrapTaggedComponent(current.__originalComponent || current);
       }
       if (typeof base !== "function") return;
@@ -902,6 +902,6 @@ function apply(ctx, config) {
       wrappedEntries.clear();
       notifyChanged();
     };
-  }, "dsh-model-discovery-metadata: wrap models settings section");
+  }, "dsh-know-your-models: wrap models settings section");
 }
 return module.exports; } });

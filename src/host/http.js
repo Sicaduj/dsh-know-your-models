@@ -1,4 +1,4 @@
-/** HTTP handler for /dsh-model-discovery prefix routes. */
+/** HTTP handler for /dsh-know-your-models prefix routes. */
 
 import { MAX_POST_BODY_BYTES, PLUGIN_PACKAGE_NAME, PLUGIN_VERSION, ROUTE_PREFIX } from './config.js'
 

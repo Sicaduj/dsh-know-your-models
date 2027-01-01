@@ -200,14 +200,14 @@ test('RTV-001 Gemini catalog route queries pageSize with x-goog-api-key, parses 
   const discover = createDiscoverModels({
     originalOperations: { discoverModels: async (...args) => { origCalls.push(args); return { kind: 'found', models: [] } } },
     state,
-    endpoint: host.url + '/dsh-model-discovery/discover',
+    endpoint: host.url + '/dsh-know-your-models/discover',
   })
   // User gesture so { provider }-only request is treated as a Fetch click, not a mount probe.
   const userDiscover = createDiscoverModels({
     originalOperations: { discoverModels: async () => ({ kind: 'found', models: [] }) },
     state,
     isUserGesture: () => true,
-    endpoint: host.url + '/dsh-model-discovery/discover',
+    endpoint: host.url + '/dsh-know-your-models/discover',
   })
   void discover
   const answer = await userDiscover('llm-pi-ai', { provider: 'google' })
@@ -518,7 +518,7 @@ test('RTV-005 invalid stored header value never leaks in fallback-success JSON r
     },
   }
   const host = await startDiscoveryRoute(t, depsOk)
-  const res = await fetch(host.url + '/dsh-model-discovery/discover', {
+  const res = await fetch(host.url + '/dsh-know-your-models/discover', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ settingsNs: 'llm-pi-ai', provider: 'p-hdr', baseURL: 'http://127.0.0.1:9/v1' }),

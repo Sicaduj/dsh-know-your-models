@@ -4,6 +4,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
 import { createRequire } from 'node:module'
+import { PLUGIN_PACKAGE_NAME, PLUGIN_VERSION, ROUTE_PREFIX } from '../src/host/config.js'
+import { DISCOVER_PATH } from '../src/client/discovery.js'
 import { fileURLToPath } from 'node:url'
 
 import * as hostBundle from '../index.js'
@@ -32,7 +34,7 @@ function loadClientFactory() {
   }
   vm.runInNewContext(read('client.js'), sandbox, { filename: 'client.js' })
   assert.ok(registration, '__ModuleLoader__.load must be called')
-  assert.equal(registration.id, 'dsh-model-discovery-metadata')
+  assert.equal(registration.id, 'dsh-know-your-models')
   assert.equal(typeof registration.factory, 'function')
   return registration
 }
@@ -109,7 +111,7 @@ function createEffectCtx(slots) {
 }
 test('root index.js Host ESM bundle exports apply and name and allows only documented lazy llm-pi-ai external import', () => {
   assert.equal(typeof hostBundle.apply, 'function')
-  assert.equal(hostBundle.name, 'dsh-model-discovery-metadata')
+  assert.equal(hostBundle.name, 'dsh-know-your-models')
   const code = read('index.js')
   const specs = []
   for (const re of [/\bimport\s*(?:[^'"]*?\s+from\s*)?['"]([^'"]+)['"]/g, /\bimport\s*\(\s*['"]([^'"]+)['"]/g, /\brequire\s*\(\s*['"]([^'"]+)['"]\s*\)/g]) {
@@ -189,7 +191,7 @@ test('built client.js wrapper preserves child slots/props, stable WeakMap-wrappe
 
   const firstWrapper = entry.component
   assert.notEqual(firstWrapper, OriginalModels)
-  assert.equal(firstWrapper.__modelDiscoveryMetadata, true)
+  assert.equal(firstWrapper.__knowYourModels, true)
   assert.equal(firstWrapper.__originalComponent, OriginalModels)
   assert.equal(other.component, OtherComp)
   assert.equal(entry.children, childrenRef)
@@ -258,7 +260,7 @@ test('built client.js handles missing models entry, late registration, foreign t
 
   // Foreign tagged wrapper from another generation gets unwrapped to its original before wrapping
   const foreign = function ForeignWrapper() {}
-  foreign.__modelDiscoveryMetadata = true
+  foreign.__knowYourModels = true
   foreign.__originalComponent = Original
   entry.component = foreign
   s.triggerSub()
@@ -275,16 +277,17 @@ test('built client.js handles missing models entry, late registration, foreign t
   assert.equal(entry.component, Original)
 })
 test('package.json manifest, exports, files, scripts, dependencies, and dsh blocks match contract', () => {
-  assert.equal(pkg.version, '1.0.0')
+  assert.equal(pkg.name, 'dsh-know-your-models')
+  assert.equal(pkg.version, '1.1.0')
   assert.equal(pkg.type, 'module')
   assert.ok(!pkg.private)
   assert.equal(pkg.license, 'MIT')
   assert.equal(pkg.author, 'Sicaduj')
   assert.equal(pkg.main, './index.js')
   assert.equal(pkg.icon, 'icon.svg')
-  assert.ok(String(pkg.repository).includes('github.com/Sicaduj/dsh-model-discovery-metadata'))
-  assert.ok(String(pkg.homepage).includes('github.com/Sicaduj/dsh-model-discovery-metadata'))
-  assert.ok(String(pkg.bugs).includes('github.com/Sicaduj/dsh-model-discovery-metadata'))
+  assert.ok(String(pkg.repository).includes('github.com/Sicaduj/dsh-know-your-models'))
+  assert.ok(String(pkg.homepage).includes('github.com/Sicaduj/dsh-know-your-models'))
+  assert.ok(String(pkg.bugs).includes('github.com/Sicaduj/dsh-know-your-models'))
   assert.equal(pkg.engines.dsh, '^0.4.1-alpha.1')
   assert.equal(pkg.engines.node, '>=22.19.0')
   assert.deepEqual(pkg.exports, {
@@ -335,11 +338,12 @@ test('committed prebuilt artifacts, lockfile, gitignore rules, and no GitHub CI 
   }
 })
 
-test('cordis.patch.yml contains insert row id model-discovery-metadata and package name', () => {
-  const patch = read('cordis.patch.yml')
+test('cordis.patch.yml contains exact insert row id know-your-models and package name dsh-know-your-models', () => {
+  const patch = read('cordis.patch.yml').split('\r\n').join('\n')
+  assert.equal(patch, '- insert:\n    - id: know-your-models\n      name: dsh-know-your-models\n')
   assert.match(patch, /- insert:/)
-  assert.match(patch, /id: model-discovery-metadata/)
-  assert.match(patch, /name: dsh-model-discovery-metadata\b/)
+  assert.match(patch, /id: know-your-models/)
+  assert.match(patch, /name: dsh-know-your-models\b/)
   assert.ok(!patch.includes('disabled: true'))
 })
 
@@ -370,8 +374,8 @@ test('locale en.json and zh.json have plain-text meta.title/description and omit
     assert.ok(!/https?:\/\//.test(data.meta.description), 'meta.description contains no URLs')
     assert.ok(!data.meta.description.includes('<') && !data.meta.description.includes('`') && !data.meta.description.includes('!['), 'meta.description contains no HTML/markdown markup')
   }
-  assert.equal(en.meta.title, 'Model discovery metadata')
-  assert.equal(zh.meta.title, '模型发现元数据')
+  assert.equal(en.meta.title, 'Know your models')
+  assert.equal(zh.meta.title, '认识你的模型')
   for (const label of ['Settings > Models', 'Fetch available models', 'Update list', 'Apply', 'Create provider']) {
     assert.ok(en.meta.description.includes(label), 'en description mentions ' + label)
   }
@@ -392,6 +396,11 @@ test('documentation, license, changelog, and security files exist and are substa
   assert.match(ch, /^## \[1\.0\.0\] - \d{4}-\d{2}-\d{2}$/m)
   assert.ok(ch.includes('### Added'))
   assert.match(ch, /^\[1\.0\.0\]: https?:\/\/\S+/m)
+  const curVerHead = ch.split('\n').find(l => l.startsWith('## [' + pkg.version + '] - '))
+  assert.ok(curVerHead, 'CHANGELOG has heading for package.json version ' + pkg.version)
+  assert.equal(curVerHead.slice(('## [' + pkg.version + '] - ').length).length, 10, 'CHANGELOG current version heading has YYYY-MM-DD date')
+  assert.ok(ch.includes('[' + pkg.version + ']: https://github.com/Sicaduj/dsh-know-your-models/releases/tag/v' + pkg.version), 'CHANGELOG link definition matches current version and repo')
+  assert.ok(ch.includes('[1.0.0]: https://github.com/Sicaduj/dsh-know-your-models/releases/tag/v1.0.0'), 'CHANGELOG 1.0.0 link points to renamed repo tag')
   assert.ok(read('LICENSE').includes('MIT License'))
   assert.ok(read('LICENSE').includes('Copyright (c) 2026 Sicaduj'))
   const security = read('SECURITY.md')
@@ -417,7 +426,7 @@ test('README.md and README.zh-CN.md field path tables cover every supported path
   for (const key of ['timeoutMs', 'defaultReasoningLevels', 'maxResponseBytes', 'userAgent']) {
     assert.ok(en.includes('`' + key + '`'), 'README documents config key ' + key)
   }
-  for (const route of ['/dsh-model-discovery/discover', '/dsh-model-discovery/health']) {
+  for (const route of ['/dsh-know-your-models/discover', '/dsh-know-your-models/health']) {
     assert.ok(en.includes(route))
   }
 })
@@ -492,4 +501,94 @@ test('built client.js Wrapper calls all 4 hooks unconditionally and memoizes wra
   } finally {
     c.runAllCleanups()
   }
+})
+
+test('cross-artifact identifier consistency: all live package, bundle, route, locale, and doc identifiers match dsh-know-your-models 1.1.0', () => {
+  assert.equal(pkg.name, 'dsh-know-your-models')
+  assert.equal(pkg.version, '1.1.0')
+  assert.equal(pkg.repository, 'https://github.com/Sicaduj/dsh-know-your-models')
+  assert.equal(pkg.homepage, 'https://github.com/Sicaduj/dsh-know-your-models#readme')
+  assert.equal(pkg.bugs, 'https://github.com/Sicaduj/dsh-know-your-models/issues')
+  assert.ok(pkg.description.startsWith('Know your models:'))
+  assert.ok(!pkg.description.includes('<') && !pkg.description.includes(String.fromCharCode(96)) && !/https?:/.test(pkg.description))
+
+  const lock = JSON.parse(read('package-lock.json'))
+  assert.equal(lock.name, pkg.name)
+  assert.equal(lock.version, pkg.version)
+  assert.equal(lock.packages[''].name, pkg.name)
+  assert.equal(lock.packages[''].version, pkg.version)
+  assert.equal(lock.lockfileVersion, 3)
+  assert.ok(!read('package-lock.json').includes('dsh-model-discovery-metadata'), 'lockfile has no old package name')
+
+  assert.equal(PLUGIN_PACKAGE_NAME, pkg.name)
+  assert.equal(PLUGIN_VERSION, pkg.version)
+  assert.equal(ROUTE_PREFIX, '/dsh-know-your-models')
+  assert.equal(hostBundle.name, pkg.name)
+  assert.equal(DISCOVER_PATH, 'dsh-know-your-models/discover')
+  assert.equal(ROUTE_PREFIX + '/discover', '/' + DISCOVER_PATH)
+  assert.equal(ROUTE_PREFIX + '/health', '/dsh-know-your-models/health')
+
+  const reg = loadClientFactory()
+  assert.equal(reg.id, pkg.name)
+  const stub = makeStubReact()
+  const clientPlugin = cordisUnwrapExports(reg.factory(() => stub))
+  assert.equal(clientPlugin.name, pkg.name)
+  assert.ok(read('client.js').includes("id: 'dsh-know-your-models'"))
+
+  assert.equal(PLUGIN_VERSION, '1.1.0')
+  assert.equal(JSON.parse(read('locale/en.json')).meta.title, 'Know your models')
+  assert.equal(JSON.parse(read('locale/zh.json')).meta.title, '认识你的模型')
+
+  // Zero old identifiers in live source, scripts, manifest, patch, locales, security, READMEs, and built bundles.
+  const liveCleanFiles = [
+    'package.json', 'cordis.patch.yml', 'index.js', 'client.js', 'SECURITY.md', 'README.md', 'README.zh-CN.md',
+    'locale/en.json', 'locale/zh.json', 'scripts/build.mjs',
+  ]
+  const srcFiles = []
+  const collectSrc = (dir) => {
+    for (const e of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+      const rel = dir + '/' + e.name
+      if (e.isDirectory()) collectSrc(rel)
+      else if (e.name.endsWith('.js')) srcFiles.push(rel)
+    }
+  }
+  collectSrc('src')
+  for (const rel of liveCleanFiles.concat(srcFiles)) {
+    const txt = read(rel)
+    assert.ok(!txt.includes('dsh-model-discovery'), 'old route/package prefix leaked in ' + rel)
+    assert.ok(!txt.includes('model-discovery-metadata'), 'old row/package suffix leaked in ' + rel)
+  }
+
+  const enReadme = read('README.md')
+  const zhReadme = read('README.zh-CN.md')
+  for (const [label, doc] of [['README.md', enReadme], ['README.zh-CN.md', zhReadme]]) {
+    assert.ok(doc.includes('github:Sicaduj/dsh-know-your-models'), label + ' uses new GitHub spec')
+    assert.ok(doc.includes('/dsh-know-your-models/discover'), label + ' uses new discover route')
+    assert.ok(doc.includes('dsh-know-your-models-1.1.0.tgz'), label + ' uses new tarball name')
+    assert.ok(doc.includes('- id: know-your-models'), label + ' config override targets know-your-models row id')
+  }
+
+  const rn = read('RELEASE_NOTES.md')
+  assert.ok(rn.startsWith('# dsh-know-your-models v1.1.0'))
+  assert.ok(rn.includes('github:Sicaduj/dsh-know-your-models'))
+  assert.ok(rn.includes('dsh-know-your-models-1.1.0.tgz'))
+  assert.ok(rn.includes('- id: know-your-models'))
+  assert.ok(!rn.includes('github:Sicaduj/dsh-model-discovery-metadata'), 'RELEASE_NOTES has no live install spec pointing to old repo')
+  assert.ok(!rn.includes('https://github.com/Sicaduj/dsh-model-discovery-metadata'), 'RELEASE_NOTES has no live link to old repo URL')
+  const rnLines = rn.split('\n')
+  const sumStart = rnLines.findIndex(l => l.startsWith('## Rename summary'))
+  const instStart = rnLines.findIndex(l => l.startsWith('## Installation'))
+  const migStart = rnLines.findIndex(l => l.startsWith('## Migration from 1.0.0'))
+  const quickStart = rnLines.findIndex(l => l.startsWith('## Quick start'))
+  assert.ok(sumStart > 0 && instStart > sumStart && migStart > instStart && quickStart > migStart)
+  for (let i = 0; i < rnLines.length; i++) {
+    const l = rnLines[i]
+    if (l.includes('dsh-model-discovery') || l.includes('model-discovery-metadata')) {
+      const inIntro = i < sumStart && l.includes('formerly published as')
+      const inRenameTable = i > sumStart && i < instStart
+      const inMigration = i > migStart && i < quickStart
+      assert.ok(inIntro || inRenameTable || inMigration, 'RELEASE_NOTES old name outside rename/migration context at line ' + (i + 1) + ': ' + l)
+    }
+  }
+  assert.ok(!rn.includes('add ./dsh-model-discovery-metadata'), 'RELEASE_NOTES never installs old package path')
 })

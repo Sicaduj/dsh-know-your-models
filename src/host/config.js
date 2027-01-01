@@ -9,9 +9,9 @@ export const DEFAULT_MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 export const DEFAULT_USER_AGENT = 'deepseek-harness/0.4.1-alpha.1'
 export const DEFAULT_SETTINGS_NS = 'llm-pi-ai'
 export const MAX_POST_BODY_BYTES = 64 * 1024
-export const PLUGIN_VERSION = '1.0.0'
-export const PLUGIN_PACKAGE_NAME = 'dsh-model-discovery-metadata'
-export const ROUTE_PREFIX = '/dsh-model-discovery'
+export const PLUGIN_VERSION = '1.1.0'
+export const PLUGIN_PACKAGE_NAME = 'dsh-know-your-models'
+export const ROUTE_PREFIX = '/dsh-know-your-models'
 
 /** Shared timeout normalization: non-finite/non-number falls back to default; numbers clamp to 1000..120000. */
 export function clampTimeoutMs(value) {

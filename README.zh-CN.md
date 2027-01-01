@@ -1,8 +1,8 @@
-# dsh-model-discovery-metadata
+# 认识你的模型
 
 [English](README.md) | 简体中文
 
-一个零运行时依赖的 DeepSeek Harness (DSH) 插件：让 **设置 > 模型 > 获取可用模型** 从提供商实时的 `GET /models` 响应中读取每个模型的**上下文窗口**、**最大输出 token 数**、**接受的输入类型**和**推理等级**，并在采用模型时填入模型行。
+**认识你的模型**（`dsh-know-your-models`）是一个零运行时依赖的 DeepSeek Harness (DSH) 插件：让 **设置 > 模型 > 获取可用模型** 从提供商实时的 `GET /models` 响应中读取每个模型的**上下文窗口**、**最大输出 token 数**、**接受的输入类型**和**推理等级**，并在采用模型时填入模型行。
 
 ## 功能概述
 
@@ -29,10 +29,10 @@
 1. 打开 **设置 > 插件**（英文：**Settings > Plugins**）。
 2. 点击**添加插件**（英文：**Add plugin**），选择**安装第三方插件**（英文：**Install a third-party plugin**）——支持 npm 包名、Git 仓库地址和本地目录路径。
 3. 填入以下任一项：
-   - 本插件所在的本地目录路径（例如 Windows 上的 `Z:/path/to/dsh-model-discovery-metadata` 或 POSIX 上的 `/path/to/dsh-model-discovery-metadata`）。
-   - GitHub 仓库 `github:Sicaduj/dsh-model-discovery-metadata`（或完整 URL `https://github.com/Sicaduj/dsh-model-discovery-metadata`）。本包在仓库中已提交预构建的 `index.js` 与 `client.js`，声明的 `dependencies` 与 `peerDependencies` 都为零，`package.json` 中也没有 `prepare`、`preinstall`、`install`、`postinstall` 脚本，因此无需构建本插件自身的代码。从 Git 源安装仍遵循当前 profile 的 pnpm 构建脚本（`allowBuilds`）策略：若 pnpm 拦截依赖脚本，DSH 插件管理器会报告 `pendingBuilds` 并可提供“允许这些脚本并重试”或 `approvedBuilds` 审批入口。
+   - 本插件所在的本地目录路径（例如 Windows 上的 `Z:/path/to/dsh-know-your-models` 或 POSIX 上的 `/path/to/dsh-know-your-models`）。
+   - GitHub 仓库 `github:Sicaduj/dsh-know-your-models`（或完整 URL `https://github.com/Sicaduj/dsh-know-your-models`）。本包在仓库中已提交预构建的 `index.js` 与 `client.js`，声明的 `dependencies` 与 `peerDependencies` 都为零，`package.json` 中也没有 `prepare`、`preinstall`、`install`、`postinstall` 脚本，因此无需构建本插件自身的代码。从 Git 源安装仍遵循当前 profile 的 pnpm 构建脚本（`allowBuilds`）策略：若 pnpm 拦截依赖脚本，DSH 插件管理器会报告 `pendingBuilds` 并可提供“允许这些脚本并重试”或 `approvedBuilds` 审批入口。
 
-**私有 GitHub 仓库注意事项：** 若通过 `github:Sicaduj/dsh-model-discovery-metadata` 或私有仓库的 git URL 安装私有仓库，安装机器上必须配置该私有仓库的 Git 读取凭据（可供 `git` 使用的凭据助手、`gh` 登录态可被 `git` 使用，或配对 SSH 密钥的 SSH 形式 git URL）。DSH 插件管理器对 GitHub 规格先做不交互的 `git ls-remote` 探测，实际下载与鉴权交给 pnpm 的 git 获取流程。通过本地目录安装（设置 > 插件，或对本地目录使用 `plugin_manager` `install_bundle`）或安装已下载的发布 tarball `.tgz` 文件（`dsh plugin --profile web add ./dsh-model-discovery-metadata-1.0.0.tgz`——DSH 安装器与官方文档均支持 tarball 规格）都**不需要**该仓库的 Git 凭据。
+**私有 GitHub 仓库注意事项：** 若通过 `github:Sicaduj/dsh-know-your-models` 或私有仓库的 git URL 安装私有仓库，安装机器上必须配置该私有仓库的 Git 读取凭据（可供 `git` 使用的凭据助手、`gh` 登录态可被 `git` 使用，或配对 SSH 密钥的 SSH 形式 git URL）。DSH 插件管理器对 GitHub 规格先做不交互的 `git ls-remote` 探测，实际下载与鉴权交给 pnpm 的 git 获取流程。通过本地目录安装（设置 > 插件，或对本地目录使用 `plugin_manager` `install_bundle`）或安装已下载的发布 tarball `.tgz` 文件（`dsh plugin --profile web add ./dsh-know-your-models-1.1.0.tgz`——DSH 安装器与官方文档均支持 tarball 规格）都**不需要**该仓库的 Git 凭据。
 4. 确认安装。若插件管理器提示 `restart-required` 或重启提示，按界面提示重启 DSH；支持 HMR 的环境下会直接生效。
 
 ### 方式 B：DSH 命令行
@@ -41,16 +41,16 @@
 
 ```sh
 # 本地目录（需已包含构建产物，本仓库已包含）：
-dsh plugin --profile web add ./dsh-model-discovery-metadata
+dsh plugin --profile web add ./dsh-know-your-models
 
 # GitHub 仓库：
-dsh plugin --profile web add github:Sicaduj/dsh-model-discovery-metadata
+dsh plugin --profile web add github:Sicaduj/dsh-know-your-models
 
 # 或打包 tarball（npm pack 生成）：
-dsh plugin --profile web add ./dsh-model-discovery-metadata-1.0.0.tgz
+dsh plugin --profile web add ./dsh-know-your-models-1.1.0.tgz
 ```
 
-可用 `dsh --profile web --dump-config` 检查合成配置，应能看到 `# == dsh-model-discovery-metadata` 层，并插入 id 为 `model-discovery-metadata`、`name` 为 `dsh-model-discovery-metadata` 的插件行。
+可用 `dsh --profile web --dump-config` 检查合成配置：应能看到来自 `dsh-know-your-models` bundle 补丁层的插件行，`id` 为 `know-your-models`、`name` 为 `dsh-know-your-models`。
 
 ## 使用步骤
 
@@ -65,7 +65,6 @@ dsh plugin --profile web add ./dsh-model-discovery-metadata-1.0.0.tgz
    - **已存在且保留勾选的模型行**（更新列表前已存在于草稿中的 id）若 id 在获取快照中，只从列表更新 **`input`（输入类型）和 `reasoningEfforts`（若有披露）**；其 `contextWindow`、`maxTokens` 和 `name` 保持不变，因此屏幕容量输入框显示值与实际保存的模型值始终一致（预先输入的 `999` 保持 `999` 并按 `999` 保存）。
    - 不在获取快照中的行、id 为空的手动行、以及 DeepSeek 结构的行保持原样；未勾选的行按原版选择窗口规则处理。
    - 所有结果只写入编辑草稿，点击**保存**才会落盘。更新列表之后（选择窗口关闭后）的手动改行绝不会在后续保存时被本插件覆盖。
-   - 不在获取快照中的行、id 为空的手动行、以及 DeepSeek 结构的行保持原样。
 6. 在模型行（折叠时可展开该行）查看字段：上下文窗口与最大输出 token 输入框（新加行按列表填入；已有行保持原值不变）、输入类型复选框（`text` / `image`），以及推理开关（列表披露推理等级时已打开并列出可选等级）。
 7. 点击**保存**（英文 **Apply**）才会写入设置。点击**取消**或关闭卡片不会保存草稿改动。
 
@@ -92,12 +91,12 @@ dsh plugin --profile web add ./dsh-model-discovery-metadata-1.0.0.tgz
 
 - `apply(ctx, config)` 通过 `ctx.inject(['webServer', 'llm'], scoped => ...)` 动态注入（不声明静态 `inject`，因此缺少可选的 `settings` 或 `credentials` 服务不会让插件整体失效）。
 - 在 fiber 仍处于激活状态时，捕获并绑定 `llm.discoverModels`、`listConfigurableProviders`、`settings.describe`、`credentials.resolve` 和 `webServer`。HTTP handler 闭包只引用这些绑定后的函数和普通配置值，绝不访问 `ctx.llm` 等 Cordis 服务代理——因为 HTTP 回调执行时原注册 fiber 已不在当前上下文。
-- 路由注册包裹在 `ctx.effect` 内，调用 `webServer.register({ kind: 'prefix', path: '/dsh-model-discovery', auth: 'required', handler })`，并在 effect 清理函数里释放路由。这样插件卸载或 HMR 重载会干净地注销前缀，不会在下次注册时报前缀重复。
+- 路由注册包裹在 `ctx.effect` 内，调用 `webServer.register({ kind: 'prefix', path: '/dsh-know-your-models', auth: 'required', handler })`，并在 effect 清理函数里释放路由。这样插件卸载或 HMR 重载会干净地注销前缀，不会在下次注册时报前缀重复。
 
 ### 浏览器部分（`client.js`）
 
-- 调用 `window.__ModuleLoader__.load({ id: 'dsh-model-discovery-metadata', factory(require) { ... } })` 注册惰性工厂，返回 CommonJS 导出 `{ name, inject: ['slots'], apply }`，与 Cordis 客户端加载器的 `unwrapExports` 和 `registry.use` 契约一致。
-- 通过 `ctx.slots.entriesOfSlot('settings.section')`（必要时回退 `ctx.slots.entries`）找到 `options.id === 'models'` 的获胜条目，原地替换 `entry.component` 为包装组件；包装组件带有 `__modelDiscoveryMetadata` 与 `__originalComponent` 标记。
+- 调用 `window.__ModuleLoader__.load({ id: 'dsh-know-your-models', factory(require) { ... } })` 注册惰性工厂，返回 CommonJS 导出 `{ name, inject: ['slots'], apply }`，与 Cordis 客户端加载器的 `unwrapExports` 和 `registry.use` 契约一致。
+- 通过 `ctx.slots.entriesOfSlot('settings.section')`（必要时回退 `ctx.slots.entries`）找到 `options.id === 'models'` 的获胜条目，原地替换 `entry.component` 为包装组件；包装组件带有 `__knowYourModels` 与 `__originalComponent` 标记。
 - 包装组件在 `useSyncExternalStore` 上订阅每次插件激活独立的版本源，并用 `useMemo` 记忆包装后的 `operations` 与 `schema`，底层用 `WeakMap` 按原始对象缓存。相同原始对象始终映射到同一个包装对象，避免 `ModelListEditor` 的 effect 依赖变化造成死循环或重复挂载探测，并在重挂载间保留探测去重状态。
 - 协调逻辑由立即执行的 `ensureWrapped()`、`ctx.slots.inject('settings.section', ...)` 和 `ctx.slots.subscribe('settings.section', ensureWrapped)` 驱动，并放在 `ctx.effect` 中管理生命周期。只在真正替换 `entry.component` 时调用底层槽位的 `markDirty`（在 `try/catch` 中可选访问 `_core`）并触发版本源通知。effect 清理时先退订并释放注入，只对仍指向本包装组件的条目恢复 `entry.component` 为原 `ModelsSection` 组件，再触发重渲染。
 
@@ -391,19 +390,19 @@ ModelListEditor 在挂载 useEffect 中调用 operations.discoverModels(probe.se
   - 字节上限 `maxResponseBytes`（默认 **4194304** = 4 MiB）：先查 `Content-Length`（超限立即取消响应体），再通过 `response.body.getReader()` 统计实际读取字节（在 `finally` 里取消 reader），因此低报长度或 chunked 传输也无法突破上限。非 2xx 响应拒绝并在消息中带状态码，401/403 附带 `; check the API key` 提示。
   - 超时 timeoutMs 通过 AbortSignal.timeout 实现（默认 20000 ms，限制在 1000–120000 ms），按**每次尝试独立计时**分别作用于实时 GET /models 请求**和**原版回退发现调用（回退调用通过第三个参数收到显式 AbortSignal 传给 llm.discoverModels）。因此当实时请求超时且回退也超时时，总耗时被限制在约 2 × timeoutMs 加上少量开销（默认约 40 s；timeoutMs 为 1000 时约 2–3 s），不会让获取按钮的忙碌状态一直卡住。
   - 草稿和有效 baseURL 必须是带有效主机名的 `http:`/`https:` URL；`file:`、`ftp:`、`data:`、`javascript:` 和非法主机在任何网络请求发出前直接返回 `{ ok: false, error }`。
-- **入口 POST 上限：** `/dsh-model-discovery/discover` 请求体上限 **64 KiB（65536 字节）**，超过返回 HTTP **413** `{ ok: false, error }`。非法 JSON 或非对象 JSON 返回 **400**。对 `/discover` 或 `/health` 用错 HTTP 方法返回 **405**。其他子路径返回 **404**。
+- **入口 POST 上限：** `/dsh-know-your-models/discover` 请求体上限 **64 KiB（65536 字节）**，超过返回 HTTP **413** `{ ok: false, error }`。非法 JSON 或非对象 JSON 返回 **400**。对 `/discover` 或 `/health` 用错 HTTP 方法返回 **405**。其他子路径返回 **404**。
 - **响应头：** 所有 handler 响应都是 JSON（`Content-Type: application/json; charset=utf-8`），带 `Cache-Control: no-store` 与 `X-Content-Type-Options: nosniff`。
 
 ## HTTP 接口
 
 | 方法 | 路径 | 响应 |
 |---|---|---|
-| POST | /dsh-model-discovery/discover | 请求体为扁平的 settingsNs/provider/baseURL/api/apiKey 字段（也兼容嵌套 settingsNs + request 对象）。返回 200 且 ok: true 的响应包含 source（listing 或 fallback）、api（有效列表协议）与 models 数组；发现被拒绝时返回 HTTP 200 且 ok: false 加 error 字段。 |
-| GET | `/dsh-model-discovery/health` | `200 { ok: true, plugin: 'dsh-model-discovery-metadata', version: '1.0.0' }` |
+| POST | /dsh-know-your-models/discover | 请求体为扁平的 settingsNs/provider/baseURL/api/apiKey 字段（也兼容嵌套 settingsNs + request 对象）。返回 200 且 ok: true 的响应包含 source（listing 或 fallback）、api（有效列表协议）与 models 数组；发现被拒绝时返回 HTTP 200 且 ok: false 加 error 字段。 |
+| GET | `/dsh-know-your-models/health` | `200 { ok: true, plugin: 'dsh-know-your-models', version: '1.1.0' }` |
 
 ## 可选 Host 配置
 
-配置在 id 为 `model-discovery-metadata` 的插件行上（由插件包 `cordis.patch.yml` 插入）。默认值在 `apply` 中合并，不依赖 schemastery 运行时。
+配置在 id 为 `know-your-models` 的插件行上（由插件包 `cordis.patch.yml` 插入）。默认值在 `apply` 中合并，不依赖 schemastery 运行时。
 
 | 键 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
@@ -415,7 +414,8 @@ ModelListEditor 在挂载 useEffect 中调用 operations.discoverModels(probe.se
 在 profile 的 `cordis.patch.yml` 中覆盖示例：
 
 ```yaml
-- id: model-discovery-metadata
+- id: know-your-models
+  name: dsh-know-your-models
   config:
     timeoutMs: 30000
     defaultReasoningLevels: [low, medium, high]
@@ -428,10 +428,10 @@ ModelListEditor 在挂载 useEffect 中调用 operations.discoverModels(probe.se
 ## 关闭与卸载
 
 - **临时关闭：** 在 **设置 > 插件** 中关闭该插件（或由运维通过 `plugin_manager` 停用）。
-  - Host effect 清理会释放 `/dsh-model-discovery` 路由，再次启用时不会报前缀重复。
+  - Host effect 清理会释放 `/dsh-know-your-models` 路由，再次启用时不会报前缀重复。
   - Client effect 清理会退订插槽监听、释放插槽注入，对仍指向本插件包装组件的条目恢复原始 `ModelsSection` 组件，并触发重渲染。
   - **已保存的模型字段不会被删除。** 关闭插件只是停止增强；已经保存到提供商 profile 里的模型字段仍是合法的 pi-ai 配置（`contextWindow`、`maxTokens`、`input`、`reasoningEfforts`）。
-- **卸载：** 在 **设置 > 插件** 点击卸载，或运行 `dsh plugin --profile web remove dsh-model-discovery-metadata`。
+- **卸载：** 在 **设置 > 插件** 点击卸载，或运行 `dsh plugin --profile web remove dsh-know-your-models`。
 
 ## 开发
 

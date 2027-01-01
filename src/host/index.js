@@ -1,6 +1,6 @@
 /**
- * Host plugin entrypoint for dsh-model-discovery-metadata.
- * Exposes POST /dsh-model-discovery/discover and GET /dsh-model-discovery/health
+ * Host plugin entrypoint for dsh-know-your-models.
+ * Exposes POST /dsh-know-your-models/discover and GET /dsh-know-your-models/health
  * behind DSH session authentication (auth: 'required').
  *
  * Service methods are captured and bound while the injection fiber is active;
@@ -85,6 +85,6 @@ export function apply(ctx, config) {
         disposed = true
         if (typeof disposeRoute === 'function') disposeRoute()
       }
-    }, 'dsh-model-discovery-metadata: model discovery route')
+    }, 'dsh-know-your-models: model discovery route')
   })
 }

@@ -183,9 +183,9 @@ var DEFAULT_MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 var DEFAULT_USER_AGENT = "deepseek-harness/0.4.1-alpha.1";
 var DEFAULT_SETTINGS_NS = "llm-pi-ai";
 var MAX_POST_BODY_BYTES = 64 * 1024;
-var PLUGIN_VERSION = "1.0.0";
-var PLUGIN_PACKAGE_NAME = "dsh-model-discovery-metadata";
-var ROUTE_PREFIX = "/dsh-model-discovery";
+var PLUGIN_VERSION = "1.1.0";
+var PLUGIN_PACKAGE_NAME = "dsh-know-your-models";
+var ROUTE_PREFIX = "/dsh-know-your-models";
 function clampTimeoutMs(value) {
   return typeof value === "number" && Number.isFinite(value) ? Math.min(MAX_TIMEOUT_MS, Math.max(MIN_TIMEOUT_MS, Math.floor(value))) : DEFAULT_TIMEOUT_MS;
 }
@@ -1172,7 +1172,7 @@ function apply(ctx, config) {
         disposed = true;
         if (typeof disposeRoute === "function") disposeRoute();
       };
-    }, "dsh-model-discovery-metadata: model discovery route");
+    }, "dsh-know-your-models: model discovery route");
   });
 }
 export {

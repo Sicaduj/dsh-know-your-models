@@ -26,7 +26,7 @@ await build({
   external: ['react', 'react/jsx-runtime'],
   legalComments: 'none',
   banner: {
-    js: "window.__ModuleLoader__.load({ id: 'dsh-model-discovery-metadata', factory: function(require) { var module = { exports: {} }; var exports = module.exports;",
+    js: "window.__ModuleLoader__.load({ id: 'dsh-know-your-models', factory: function(require) { var module = { exports: {} }; var exports = module.exports;",
   },
   footer: {
     js: 'return module.exports; } });',
