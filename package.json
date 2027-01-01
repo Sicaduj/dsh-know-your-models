@@ -1,0 +1,68 @@
+{
+  "name": "dsh-model-discovery-metadata",
+  "version": "1.0.0",
+  "description": "Read per-model input types and reasoning levels from provider GET /models replies into Settings > Models rows in DeepSeek Harness.",
+  "license": "MIT",
+  "author": "Sicaduj",
+  "repository": "https://github.com/Sicaduj/dsh-model-discovery-metadata",
+  "homepage": "https://github.com/Sicaduj/dsh-model-discovery-metadata",
+  "bugs": "https://github.com/Sicaduj/dsh-model-discovery-metadata/issues",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "models",
+    "model-discovery"
+  ],
+  "type": "module",
+  "main": "./index.js",
+  "icon": "icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale",
+    "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "RELEASE_NOTES.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "dsh": "^0.4.1-alpha.1",
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "pretest": "npm run build",
+    "test": "node --test",
+    "check": "node --check index.js && node --check client.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "react": "^19.3.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-settings-models"
+      ]
+    }
+  }
+}
